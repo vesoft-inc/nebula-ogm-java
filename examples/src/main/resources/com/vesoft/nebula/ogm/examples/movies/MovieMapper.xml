@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mapper namespace="com.vesoft.nebula.ogm.examples.movies.MovieMapper">
+    <sql id="movieProjection">
+        m.id AS id, m.title AS title, m.released AS released, m.tagline AS tagline
+    </sql>
+
+    <resultMap id="movieResultMap" type="com.vesoft.nebula.ogm.examples.movies.Movie">
+        <id column="id" property="id"/>
+        <result column="title" property="title"/>
+        <result column="released" property="released"/>
+        <result column="tagline" property="tagline"/>
+    </resultMap>
+
+    <select id="search" resultMap="movieResultMap">
+        MATCH (m@Movie)
+        <where>
+            <if test="titleKeyword != null and !titleKeyword.empty">
+                <bind name="pattern" value="'%' + titleKeyword + '%'"/>
+                AND m.title LIKE #{pattern}
+            </if>
+            <if test="minReleased != null">
+                AND m.released &gt;= #{minReleased}
+            </if>
+            <if test="maxReleased != null">
+                AND m.released &lt;= #{maxReleased}
+            </if>
+        </where>
+        RETURN <include refid="movieProjection"/>
+        <choose>
+            <when test="sortBy == 'year_desc'">ORDER BY released DESC, id ASC</when>
+            <when test="sortBy == 'title_asc'">ORDER BY title ASC, id ASC</when>
+            <otherwise>ORDER BY id ASC</otherwise>
+        </choose>
+    </select>
+
+    <update id="updateMovieFields">
+        MATCH (m@Movie{id: #{id}})
+        <set>
+            <if test="title != null">m.title = #{title},</if>
+            <if test="tagline != null">m.tagline = #{tagline},</if>
+        </set>
+    </update>
+</mapper>

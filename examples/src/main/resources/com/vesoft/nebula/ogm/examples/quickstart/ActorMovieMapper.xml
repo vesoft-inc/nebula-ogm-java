@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mapper namespace="com.vesoft.nebula.ogm.examples.quickstart.ActorMovieMapper">
+    <insert id="insertBatch">TABLE t { actor_id, movie_id, movie_name } = \
+<foreach collection="rows" item="row" separator=", \&#10;">(#{row.actorId}, #{row.movieId}, #{row.movieName})</foreach> \
+USE movie \
+FOR re IN t \
+MATCH (a@Actor) WHERE a.id = re.actor_id \
+INSERT (a)-[@Act]->(@Movie {id: re.movie_id, name: re.movie_name})</insert>
+</mapper>
