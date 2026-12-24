@@ -1,0 +1,5 @@
+CREATE GRAPH TYPE IF NOT EXISTS movie_example_type AS {
+  NODE Person (LABEL Person {id INT64 PRIMARY KEY, name STRING}),
+  NODE Movie (LABEL Movie {id INT64 PRIMARY KEY, title STRING, released INT32, tagline STRING}),
+  EDGE ActedIn (Person)-[LABEL ActedIn {`role` STRING}]->(Movie)
+}

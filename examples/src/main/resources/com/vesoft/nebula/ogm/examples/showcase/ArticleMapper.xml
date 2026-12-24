@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mapper namespace="com.vesoft.nebula.ogm.examples.showcase.ArticleMapper">
+    <sql id="articleColumns">
+        a.id AS article_id, a.title AS article_title, a.status AS status,
+        a.publish_date AS publish_date, a.version AS version
+    </sql>
+
+    <resultMap id="articleMap" type="com.vesoft.nebula.ogm.examples.showcase.Article">
+        <id column="article_id" property="id"/>
+        <result column="article_title" property="title"/>
+        <result column="status" property="status"/>
+        <result column="publish_date" property="publishDate"/>
+        <result column="version" property="version"/>
+    </resultMap>
+
+    <select id="search" resultMap="articleMap">
+        MATCH (a@Article)
+        <where>
+            <if test="keyword != null and !keyword.empty">
+                <bind name="pattern" value="'%' + keyword + '%'"/>
+                AND a.title LIKE #{pattern}
+            </if>
+            <if test="status != null">
+                AND a.status = #{status}
+            </if>
+            <if test="publishedAfter != null">
+                AND a.publish_date &gt;= #{publishedAfter}
+            </if>
+            <if test="ids != null and !ids.empty">
+                AND a.id IN
+                <foreach collection="ids" item="id" open="[" close="]" separator=", ">#{id}</foreach>
+            </if>
+        </where>
+        RETURN <include refid="articleColumns"/>
+        <choose>
+            <when test="orderBy == 'date_desc'">ORDER BY publish_date DESC</when>
+            <when test="orderBy == 'title_asc'">ORDER BY article_title ASC</when>
+            <otherwise>ORDER BY article_id ASC</otherwise>
+        </choose>
+    </select>
+
+    <update id="patchArticle">
+        MATCH (a@Article{id: #{id}})
+        <set>
+            <if test="title != null">a.title = #{title},</if>
+            <if test="status != null">a.status = #{status},</if>
+        </set>
+    </update>
+</mapper>
